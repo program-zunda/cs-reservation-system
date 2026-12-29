@@ -391,7 +391,7 @@ export const getGreeting = (): Promise<Greeting> =>
 
 - **ブランチ**：M1〜M8 は `feature/ep2` のまま進める。あいさつの処理（G1〜G6）だけ `ep02-greeting` に切り替える（ユーザー決定）
 - **ソリューション**：`dotnet new sln` は `.slnx`（`SalonReservation.slnx`）を作った。そのまま使う
-- **環境**：.NET SDK 11.0.101（arm64）、PostgreSQL は `postgres:18`（18.7）で起動を確認。`dotnet-ef` は 10.0.0 のまま。G2 の前に 11 系へ上げる（`dotnet tool update --global dotnet-ef`）
+- **環境**：.NET SDK 11.0.101（arm64）、PostgreSQL は `postgres:18`（18.7）で起動を確認。`dotnet-ef` は G2 の前に 11.0.1 へ上げた（`dotnet tool update --global dotnet-ef --version 11.0.1`。Design パッケージと同じ版）
 - **パッケージの版**：`Npgsql.EntityFrameworkCore.PostgreSQL` 11.0.0、`Microsoft.EntityFrameworkCore.Design` 11.0.1（どちらも安定版）。`Application` の `AddApplication` が使う `IServiceCollection` は、.NET 11 の SDK では明示の参照なしで使える（足すと NU1510 の警告）ので、パッケージは足していない
 - **launchSettings**：https プロファイルを外し、`launchBrowser` も `false` にした（API に `/` が無く、起動のたびに 404 の画面が開くため。計画に無い小さな追加）
 - **`dotnet ef` と user-secrets**：`dotnet ef` は `Program.cs` を動かして DbContext を作るので、接続文字列（user-secrets）が無いと `AddInfrastructure` で止まる。G2 の前に README の手順で user-secrets を設定しておく（DB が止まっていても書き出せる）
@@ -404,3 +404,10 @@ export const getGreeting = (): Promise<Greeting> =>
   ```
   `ep02-greeting` では `AddGreeting` ができるので、この条件は常に真になり、動画と同じ動きになる
 - **起動時の警告**：`main`（設定クラスが 0 件）では `No instantiatable types implementing IEntityTypeConfiguration` の警告が出る。`GreetingConfiguration` が入る `ep02-greeting` では出ない。動作には影響しない
+- **ブランチ名**：あいさつのブランチは、計画の `ep02-greeting` ではなく `feature/ep02-greeting`（ユーザーが作成）。タグ `ep02` はこのブランチの先端に付ける
+- **マイグレーションのクラス名（動画 C11 との違いの可能性）**：EF Core 11.0.1 の `dotnet ef migrations add AddGreeting` は、ファイル名が `20261229173317_AddGreeting.cs` なのに、クラス名を `_20261229173317_AddGreeting`（タイムスタンプ付き）で生成した。マイグレーションの ID は `[Migration("20261229173317_AddGreeting")]` の属性で決まるので動作に影響はない。手では直していない。動画の画面でクラス名が見える場合は補足する（EF Core 11 の仕様かどうかは未確認）
+- **G2 の確認**：生成されたマイグレーションに `Greetings` テーブルの作成と 1 行の挿入が入っている。`dotnet ef` は接続文字列（user-secrets）が無いと `AddInfrastructure` で止まるが、DB が止まっていても書き出せる想定（DB は起動したまま実行したので、止めた状態では未確認）
+- **G3 の確認**：DB を起動して `dotnet run` → 起動時に `AddGreeting` が当たり、`GET /api/greeting` が 200 で `{"message":"ようこそ、サロン・メタンへ"}` を返す。Vite（5173）経由でも同じ JSON が返る
+- **G4 の確認**：`npm run build`（型チェック込み）と `npm run lint` が通る。ブラウザでの見出しの目視は、この環境にブラウザが無いため未確認
+- **G5 の確認**：`docker compose down`（`-v` なし）→ `docker compose up -d` のあとも、`Greetings` の 1 行とマイグレーション履歴が残っている（名前付きの置き場所 `db-data` のおかげ）
+- **画面のコード**：`verbatimModuleSyntax` が有効なので、`HomePage.tsx` の import は `import { getGreeting, type Greeting } from '../api/greeting.ts'` と `type` を付けた。C14 の本文と違う場合は補足する
