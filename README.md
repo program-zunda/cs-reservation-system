@@ -17,7 +17,7 @@ git checkout ep01
 | 回 | テーマ | タグ | 動画 |
 |---|---|---|---|
 | #1 | 何を作るか（要件定義） | `ep01` | （#1のURL） |
-| #2 | 技術選び・動く土台 | — | 準備中 |
+| #2 | 技術選び・動く土台 | `ep02` | （#2のURL） |
 | #3 | 空き枠の表示 | — | 準備中 |
 | #4 | 予約する（二重予約を防ぐ） | — | 準備中 |
 | #5 | ログインと権限 | — | 準備中 |
@@ -29,15 +29,60 @@ git checkout ep01
 
 回数・順番は、作りながら変わることがあります。
 
-**今の状態（`ep01`）**：#1は「何を作るか」を決める回なので、コードはまだありません。下の「要件の一覧」が#1の成果です。コードは#2から追加します。
+**今の状態（#2）**：技術を選び、動く土台までを作りました。次のものが入っています。
 
-## 使う予定の技術（#2で選ぶ理由を説明します）
+- APIの4つの層（Domain / Application / Infrastructure / Api）のソリューション
+- PostgreSQL 18 を Docker で動かす設定と、パスワードの扱い（`.env` と `.env.example`）
+- EF Core で PostgreSQL につなぐ準備と、開発中だけ起動時にマイグレーションを当てる処理
+- 画面（Vite＋React＋TypeScript）のひな形と、`/api` を API へ中継する設定
 
-- 画面：React（Vite＋TypeScript）
-- API：ASP.NET Core Minimal API（.NET 11）
-- データベース：PostgreSQL（Docker）＋ EF Core
+`main` には、第4章の動作確認用の「仮のあいさつ」（あいさつの箱・マイグレーション・`GET /api/greeting`・画面の表示）は入っていません。仮のあいさつは**タグ `ep02` だけ**にあります。#3 は `main` から続けます。
+
+## 使っている技術と選んだ理由
+
+- 画面：React（Vite＋TypeScript）。ブラウザの中で動く1枚のアプリ（SPA）にして、日付やメニューを選ぶ操作を画面の中で完結させる。型があると、APIから受け取るデータの形の食い違いに早く気づける
+- API：C# の ASP.NET Core Minimal API（.NET 11）。1つの入り口を1つの関数で書けて、薄く保ちやすい
+- データベース：PostgreSQL（Docker）＋ EF Core。重なる予約をデータベース側で止める仕組みが使える（#4で使います）
 - 開発中は、画面とAPIをパソコンで直接動かし、Dockerで動かすのはデータベース（と#5で足すメール確認用のコンテナ）だけにします
 - 本番環境での運用（公開・費用・監視など）は扱いません
+
+## 動かし方
+
+前提：.NET SDK 11、Node.js（LTS）、Docker Desktop が入っていること。コマンドは PowerShell で、リポジトリのルートから1行ずつ実行します。
+
+1. `.env.example` をコピーして `.env` を作り、`.env` の `POSTGRES_PASSWORD` を自分で決めた値に書き換える（`.env` はコミットされません）
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. データベースを起動する
+
+   ```powershell
+   docker compose up -d
+   ```
+
+3. 接続文字列を user-secrets に入れる（`<.env と同じパスワード>` は、手順1で決めた値に置き換える）
+
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:Reservation" "Host=localhost;Port=5432;Database=salon;Username=salon;Password=<.env と同じパスワード>" --project src/SalonReservation.Api
+   ```
+
+4. API を起動する（http://localhost:5080）
+
+   ```powershell
+   dotnet run --project src/SalonReservation.Api
+   ```
+
+5. 別のターミナルで、画面を起動する（http://localhost:5173）
+
+   ```powershell
+   cd web
+   npm install
+   npm run dev
+   ```
+
+ブラウザで http://localhost:5173 を開くと、「サロン・メタン」の見出しが出ます。
 
 ---
 
