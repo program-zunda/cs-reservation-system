@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SalonReservation.Application.Greetings;
+using SalonReservation.Infrastructure.Greetings;
 using SalonReservation.Infrastructure.Persistence;
 
 namespace SalonReservation.Infrastructure;
@@ -17,6 +19,7 @@ public static class DependencyInjection
                 "開発中は user-secrets（README の「動かし方」を参照）、Development 以外では環境変数 ConnectionStrings__Reservation で設定します。");
 
         services.AddDbContext<ReservationDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddScoped<IGreetingRepository, GreetingRepository>();
 
         return services;
     }

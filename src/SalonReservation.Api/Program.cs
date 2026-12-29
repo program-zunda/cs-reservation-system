@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SalonReservation.Api.Endpoints;
 using SalonReservation.Application;
 using SalonReservation.Infrastructure;
 using SalonReservation.Infrastructure.Persistence;
@@ -24,5 +25,7 @@ if (app.Environment.IsDevelopment())
         await db.Database.MigrateAsync();
     }
 }
+
+app.MapGreetingEndpoints();
 
 app.Run();

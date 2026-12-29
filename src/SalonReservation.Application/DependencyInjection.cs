@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using SalonReservation.Application.Greetings;
 
 namespace SalonReservation.Application;
 
@@ -6,7 +7,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        // ユースケースの登録は #3 から（箱ができてから足す）
+        services.AddScoped<GetGreeting>();
         return services;
     }
 }
