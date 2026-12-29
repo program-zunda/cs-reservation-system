@@ -5,6 +5,8 @@
 - 作成：2026-12-30
 - 対象：タグ `ep01`（README と LICENSE だけ）から、タグ `ep02` まで
 
+> **2026-12-30 方針の変更**：「仮のあいさつ」はお試しの実装として扱い、タグ `ep02` には含めない。タグ `ep02` は `main`（PR #1 のマージ後。あいさつ無し）を指す。あいさつは `feature/ep02-greeting` ブランチとタグ `ep02_greeting` に残し、#3 以降は `ep02` の状態から続ける。下の §1・§6・§7・§8 の「`ep02-greeting` の先端にタグ `ep02` を付ける」という記述は、この方針の変更の前のもので、今は当てはまらない（§10 に経緯を書いた）。
+
 ---
 
 ## 1. ゴール
@@ -404,3 +406,5 @@ export const getGreeting = (): Promise<Greeting> =>
   ```
   `ep02-greeting` では `AddGreeting` ができるので、この条件は常に真になり、動画と同じ動きになる
 - **起動時の警告**：`main`（設定クラスが 0 件）では `No instantiatable types implementing IEntityTypeConfiguration` の警告が出る。`GreetingConfiguration` が入る `ep02-greeting` では出ない。動作には影響しない
+- **方針の変更（タグ `ep02`）**：PR #1 を `main` にマージし（マージコミット `52c986a`）、ユーザーがタグ `ep02` を `main` の先端に付けた。「仮のあいさつ」はお試しの実装として、`feature/ep02-greeting`（先端 `6928766`）とタグ `ep02_greeting` に残す。計画の「`ep02-greeting` の先端にタグ `ep02` を付ける」は取りやめ。#3 以降は `ep02`（あいさつ無し）から続ける
+- **あいさつ側の確認結果（お試しの実装）**：`feature/ep02-greeting` で、DB を起動して `dotnet run` → 起動時に `AddGreeting` が当たり、`GET /api/greeting` が 200 で `{"message":"ようこそ、サロン・メタンへ"}` を返すこと、`npm run build`・`npm run lint` が通ること、`docker compose down`（`-v` なし）→ `up -d` のあとも 1 行が残ることを確かめた。EF Core 11.0.1 は、マイグレーションのクラス名を `_20261229173317_AddGreeting`（タイムスタンプ付き）で生成した（ID は属性で決まり、動作に影響しない。`dotnet-ef` は 11.0.1 に更新した）。開発サーバーでは StrictMode により、画面を開くと `GET /api/greeting` が 2 回呼ばれる（想定内。本番ビルドでは 1 回）
