@@ -386,3 +386,21 @@ export const getGreeting = (): Promise<Greeting> =>
 ## 10. 作業の記録（Claude Code が書き足す）
 
 - （実装中に決めたこと・動画との違い・確認した版などを日付つきで書く）
+
+### 2026-12-30
+
+- **ブランチ**：M1〜M8 は `feature/ep2` のまま進める。あいさつの処理（G1〜G6）だけ `ep02-greeting` に切り替える（ユーザー決定）
+- **ソリューション**：`dotnet new sln` は `.slnx`（`SalonReservation.slnx`）を作った。そのまま使う
+- **環境**：.NET SDK 11.0.101（arm64）、PostgreSQL は `postgres:18`（18.7）で起動を確認。`dotnet-ef` は 10.0.0 のまま。G2 の前に 11 系へ上げる（`dotnet tool update --global dotnet-ef`）
+- **パッケージの版**：`Npgsql.EntityFrameworkCore.PostgreSQL` 11.0.0、`Microsoft.EntityFrameworkCore.Design` 11.0.1（どちらも安定版）。`Application` の `AddApplication` が使う `IServiceCollection` は、.NET 11 の SDK では明示の参照なしで使える（足すと NU1510 の警告）ので、パッケージは足していない
+- **launchSettings**：https プロファイルを外し、`launchBrowser` も `false` にした（API に `/` が無く、起動のたびに 404 の画面が開くため。計画に無い小さな追加）
+- **`dotnet ef` と user-secrets**：`dotnet ef` は `Program.cs` を動かして DbContext を作るので、接続文字列（user-secrets）が無いと `AddInfrastructure` で止まる。G2 の前に README の手順で user-secrets を設定しておく（DB が止まっていても書き出せる）
+- **動画 C12 との違い（M6）**：§9 の注意のとおり、マイグレーションが 0 件の `main` で `MigrateAsync()` を呼ぶと `MigrationsNotFound` の例外で起動しなかった。ユーザーの判断で、`Program.cs` を次の形にした。C12 の `MigrateAsync` の前に条件が 1 つ増えているので、概要欄や固定コメントで補足する
+  ```csharp
+  if (db.Database.GetMigrations().Any())
+  {
+      await db.Database.MigrateAsync();
+  }
+  ```
+  `ep02-greeting` では `AddGreeting` ができるので、この条件は常に真になり、動画と同じ動きになる
+- **起動時の警告**：`main`（設定クラスが 0 件）では `No instantiatable types implementing IEntityTypeConfiguration` の警告が出る。`GreetingConfiguration` が入る `ep02-greeting` では出ない。動作には影響しない
